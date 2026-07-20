@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="org.eclipse.jdt.core.compiler.batch" />
+        <module name="org.eclipse.help" />
+        <module name="org.eclipse.jdt.launching.ui.macosx" />
+        <module name="org.eclipse.jdt.bcoview" />
+        <module name="org.eclipse.jdt.junit5.runtime" />
+        <module name="org.eclipse.jdt.compiler.apt.tests" />
+        <module name="org.eclipse.ua.tests.doc" />
+        <module name="org.eclipse.jdt.core.tests.builder.mockcompiler" />
+        <module name="org.eclipse.jdt.compiler.tool.tests" />
+        <module name="org.eclipse.jdt.ui.tests.refactoring" />
+        <module name="org.eclipse.pde.doc.user" />
+        <module name="org.eclipse.help.webapp" />
+        <module name="org.eclipse.swt.examples.ole.win32" />
+        <module name="org.eclipse.jdt.debug.ui" />
+        <module name="org.eclipse.pde.ui.tests" />
+        <module name="org.eclipse.jdt.ui.tests" />
+        <module name="eclipse-junit-tests" />
+        <module name="org.eclipse.ui.intro.solstice.examples" />
+        <module name="org.eclipse.jdt.text.tests" />
+        <module name="org.eclipse.jdt.core" />
+        <module name="org.eclipse.core.tests.net" />
+        <module name="org.eclipse.ui.intro" />
+        <module name="org.eclipse.jdt.debug.tests" />
+        <module name="org.eclipse.jdt.launching" />
+        <module name="org.eclipse.jdt (2) (org.eclipse.jdt)" />
+        <module name="org.eclipse.help.base" />
+        <module name="org.eclipse.swt.tests" />
+        <module name="org.eclipse.jdt.annotation" />
+        <module name="org.eclipse.pde.api.tools.tests" />
+        <module name="infocenter-app" />
+        <module name="org.eclipse.jdt (1) (org.eclipse.jdt.feature)" />
+        <module name="org.eclipse.compare.examples" />
+        <module name="infocenter-product" />
+        <module name="org.eclipse.rt.osgistarterkit.product" />
+        <module name="org.eclipse.ua.tests" />
+        <module name="org.eclipse.jdt.ui" />
+        <module name="org.eclipse.pde" />
+        <module name="org.eclipse.core.tests.resources" />
+        <module name="org.eclipse.jdt.junit.runtime" />
+        <module name="org.eclipse.jdt.ui.junit.sampleproject" />
+        <module name="eclipse.platform.repository" />
+        <module name="org.eclipse.pde.genericeditor.extension.tests" />
+        <module name="org.eclipse.platform.doc.isv" />
+        <module name="org.eclipse.ui.intro.quicklinks.examples" />
+        <module name="org.eclipse.jdt.core.tests.builder" />
+        <module name="org.eclipse.jdt.core.tests.performance" />
+        <module name="org.eclipse.jdt.junit6.runtime" />
+        <module name="eclipse-sdk-prereqs" />
+        <module name="org.eclipse.jdt.apt.pluggable.tests" />
+        <module name="equinox-sdk" />
+        <module name="org.eclipse.pde.ua.tests" />
+        <module name="org.eclipse.jdt.junit4.runtime" />
+        <module name="org.eclipse.jdt.core.tests.binaries" />
+        <module name="org.eclipse.jdt.core.tests.model" />
+        <module name="org.eclipse.jdt.apt.tests" />
+        <module name="org.eclipse.team.examples.filesystem" />
+        <module name="org.eclipse.team.tests.core" />
+        <module name="org.eclipse.jdt.ui.unittest.junit" />
+        <module name="org.eclipse.jdt.debug.jdi.tests" />
+        <module name="org.eclipse.compare.examples.xml" />
+        <module name="org.eclipse.pde.junit.runtime.tests" />
+        <module name="org.eclipse.pde.ui.templates.tests" />
+        <module name="org.eclipse.ui.cheatsheets" />
+        <module name="org.eclipse.jdt.core.tests.compiler" />
+        <module name="org.eclipse.jdt.doc.isv" />
+        <module name="org.eclipse.jdt.ui.examples.projects" />
+        <module name="org.eclipse.pde.build.tests" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="products" target="1.5" />
+      <module name="sites" target="1.5" />
+    </bytecodeTargetLevel>
+  </component>
+</project>

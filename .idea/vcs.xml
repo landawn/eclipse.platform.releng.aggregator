@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/eclipse.jdt" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/eclipse.jdt.core" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/eclipse.jdt.core.binaries" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/eclipse.jdt.debug" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/eclipse.jdt.ui" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/eclipse.pde" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/eclipse.platform" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/eclipse.platform.swt" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/eclipse.platform.ui" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/equinox" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/equinox.binaries" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/equinox.p2" vcs="Git" />
+  </component>
+</project>
