@@ -1,0 +1,98 @@
+Replace an Existing Eclipse Installation with the Compact Menu Bundles
+======================================================================
+
+For a matching Eclipse build, the compact menu can be installed by replacing
+these two bundles:
+
+  - org.eclipse.ui.workbench
+  - org.eclipse.e4.ui.workbench.renderers.swt
+
+This procedure is intended for local testing. A later Eclipse update may
+overwrite the replacement JARs. For distribution, use a p2 patch/update site.
+
+
+1. Verify the installed bundle versions
+---------------------------------------
+
+Completely close Eclipse before replacing anything.
+
+In PowerShell, set the path to the existing Eclipse installation and list the
+two installed bundles:
+
+    $eclipse = "C:\Users\haiyangl\eclipse-java-2025-12"
+
+    Get-ChildItem "$eclipse\plugins\org.eclipse.ui.workbench_*.jar"
+    Get-ChildItem "$eclipse\plugins\org.eclipse.e4.ui.workbench.renderers.swt_*.jar"
+
+For the bundles built from the current source checkout, the existing Eclipse
+installation must contain these exact versions:
+
+    org.eclipse.ui.workbench_3.137.0.v20251114-0005.jar
+    org.eclipse.e4.ui.workbench.renderers.swt_0.16.1000.v20251114-0005.jar
+
+If the versions differ, do not force the replacement. Check out and build the
+Eclipse source version matching the existing installation.
+
+
+2. Back up the existing bundles
+-------------------------------
+
+Run:
+
+    $eclipse = "C:\Users\haiyangl\eclipse-java-2025-12"
+    $backup = "${eclipse}-compact-menu-backup"
+
+    New-Item -ItemType Directory -Path $backup -Force
+
+    $workbench = "$eclipse\plugins\org.eclipse.ui.workbench_3.137.0.v20251114-0005.jar"
+    $renderer = "$eclipse\plugins\org.eclipse.e4.ui.workbench.renderers.swt_0.16.1000.v20251114-0005.jar"
+
+    Copy-Item -LiteralPath $workbench -Destination $backup
+    Copy-Item -LiteralPath $renderer -Destination $backup
+
+Keep the backup outside the plugins directory so Eclipse cannot discover the
+old copies as additional plug-ins.
+
+
+3. Replace the bundles
+----------------------
+
+Run:
+
+    Copy-Item `
+      -LiteralPath "C:\eclipse\eclipse.platform.ui\bundles\org.eclipse.ui.workbench\target\org.eclipse.ui.workbench-3.137.0-SNAPSHOT.jar" `
+      -Destination $workbench `
+      -Force
+
+    Copy-Item `
+      -LiteralPath "C:\eclipse\eclipse.platform.ui\bundles\org.eclipse.e4.ui.workbench.renderers.swt\target\org.eclipse.e4.ui.workbench.renderers.swt-0.16.1000-SNAPSHOT.jar" `
+      -Destination $renderer `
+      -Force
+
+The source filenames contain SNAPSHOT, but their internal Bundle-Version values
+match the destination bundle versions listed above.
+
+Do not edit configuration\org.eclipse.equinox.simpleconfigurator\bundles.info
+when overwriting the exact existing JAR paths and the internal bundle versions
+match.
+
+
+4. Launch Eclipse with refreshed caches and UI state
+----------------------------------------------------
+
+Run:
+
+    & "$eclipse\eclipse.exe" -clean -clearPersistedState
+The -clean option refreshes cached bundle metadata. The -clearPersistedState
+option rebuilds the persisted Eclipse UI model so the compact menu/header
+layout is created.
+
+
+5. Roll back if necessary
+-------------------------
+
+Close Eclipse completely, then copy the two original JARs from the backup
+directory over the corresponding files in the Eclipse plugins directory.
+Launch Eclipse again with:
+
+    & "$eclipse\eclipse.exe" -clean -clearPersistedState

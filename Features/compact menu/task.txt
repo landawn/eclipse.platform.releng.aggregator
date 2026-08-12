@@ -1,0 +1,467 @@
+INTELLIJ-STYLE COMPACT MENU FOR ECLIPSE - SESSION HANDOFF
+=========================================================
+
+Last updated: 2026-08-08 (America/Los_Angeles)
+Workspace: C:\eclipse
+Primary source submodule: C:\eclipse\eclipse.platform.ui
+
+
+1. USER GOAL AND CONVERSATION SUMMARY
+-------------------------------------
+
+The user compared the visual layout in these reference images:
+
+  C:\eclipse\intellij_menu.png
+  C:\eclipse\eclipse_menu.png
+
+The request concerns menu/window layout only, not changing Eclipse menu
+contents or command items.
+
+Requested design:
+
+  - Make Eclipse on Windows resemble IntelliJ compact mode.
+  - Remove the separate native Windows title row and native horizontal menu row.
+  - Put an application icon, hamburger menu, existing Eclipse toolbar,
+    perspective area, and window controls into one compact top row.
+  - Keep all existing Eclipse menu commands and contributions.
+  - Open the main menu as a popup from the hamburger button.
+  - Supply custom minimize, maximize/restore, and close controls because the
+    native title bar is removed.
+
+Later feedback and refinements:
+
+  1. The first custom maximize implementation covered the Windows taskbar.
+     It was changed to use the active monitor's client/work area.
+  2. The hamburger icon was too small and is now scaled to 120%.
+  3. Maximize/restore and close are now scaled to 120%.
+  4. The minimize glyph is now scaled to 80%, making its line shorter.
+
+
+2. CURRENT VISUAL/BEHAVIORAL RESULT
+-----------------------------------
+
+Approximate top-row organization:
+
+  [application icon] [hamburger] [existing Eclipse toolbar ...]
+  [draggable spacer/perspectives] [minimize] [maximize/restore] [close]
+
+Behavior:
+
+  - Clicking the application icon or hamburger opens the original Eclipse main
+    menu as an SWT popup directly below the hamburger.
+  - Alt+\ opens the compact main menu.
+  - Alt+F4 closes the workbench shell.
+  - Custom header/spacer regions drag the window.
+  - Double-clicking a draggable header region toggles maximize/restore.
+  - Dragging a maximized window restores it and preserves the cursor's relative
+    horizontal position.
+  - Custom maximize stores the previous bounds and sets the shell bounds to
+    shell.getMonitor().getClientArea(), respecting the taskbar and the active
+    monitor.
+
+Activation is intentionally limited to:
+
+  - SWT platform "win32".
+  - Main workbench MWindow whose element ID is "IDEWindow".
+
+Dialogs, detached/secondary windows, macOS, and Linux retain normal SWT trim.
+There is currently no Eclipse preference or runtime toggle for this feature.
+
+
+3. SOURCE CHANGES - COMPLETE FILE INVENTORY
+-------------------------------------------
+
+All implementation changes are currently uncommitted in the
+eclipse.platform.ui Git submodule. There are five modified existing files and
+three new/untracked Java files.
+
+A. MODIFIED EXISTING FILES
+
+1) bundles/org.eclipse.e4.ui.workbench.renderers.swt/src/org/eclipse/e4/ui/workbench/renderers/swt/WBWRenderer.java
+
+   - Added IDE_WINDOW_ID = "IDEWindow".
+   - Added useCompactWindowHeader(MWindow).
+   - On Windows for the IDEWindow only, creates the top-level shell with
+     SWT.RESIZE rather than SWT.SHELL_TRIM.
+   - Explicit shell style overrides still take precedence.
+   - This removes the native title bar while retaining a resizable frame.
+   - Copyright year updated to 2026.
+
+2) bundles/org.eclipse.e4.ui.workbench.renderers.swt/src/org/eclipse/e4/ui/workbench/renderers/swt/MenuManagerRenderer.java
+
+   - After creating the compact popup menu, determines semantic main-menu
+     status from whether the menu model's container is an MWindow.
+   - Sets menuBar accordingly before processing contributions.
+   - This preserves normal main-menu command/contribution behavior even though
+     the SWT widget style is SWT.POP_UP.
+   - Copyright year updated to 2026.
+
+3) bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/internal/WorkbenchWindow.java
+
+   - Added model IDs:
+       org.eclipse.ui.compact.mainMenu
+       org.eclipse.ui.compact.windowControls
+   - Added contribution URIs for CompactMainMenuControl and
+     CompactWindowControls.
+   - Added the same Windows + IDEWindow activation condition.
+   - Inserts the compact menu MToolControl at index 0 of the top trim.
+   - Inserts custom window controls at the end of the top trim when the shell
+     does not have SWT.TITLE.
+   - Parents the main menu to the compact menu control and does not call
+     shell.setMenuBar() in compact mode.
+   - Standard/non-compact windows still use the original native menu path.
+   - Keeps the top trim visible in compact mode even if the ordinary toolbar is
+     hidden.
+   - Copyright year updated to 2026.
+
+4) bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/internal/WorkbenchMessages.java
+
+   - Added NLS fields for compact header tooltips:
+       CompactWindowHeader_close
+       CompactWindowHeader_mainMenu
+       CompactWindowHeader_maximize
+       CompactWindowHeader_minimize
+       CompactWindowHeader_restore
+   - Copyright year updated to 2026.
+
+5) bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/internal/messages.properties
+
+   - Added English strings:
+       CompactWindowHeader_close=Close
+       CompactWindowHeader_mainMenu=Main Menu (Alt+\\)
+       CompactWindowHeader_maximize=Maximize
+       CompactWindowHeader_minimize=Minimize
+       CompactWindowHeader_restore=Restore
+
+B. NEW/UNTRACKED FILES
+
+6) bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/internal/CompactMainMenuControl.java
+
+   - Creates a flat ToolBar in the left top trim.
+   - Adds the shell application icon when available.
+   - Adds the Unicode hamburger glyph U+2630.
+   - Scales the toolbar font by 1.2 (120%) via
+     CompactWindowHeader.scaleFont().
+   - Opens the MWindow main-menu SWT popup below the hamburger.
+   - Adds Alt+\ and Alt+F4 display filters and removes them on disposal.
+   - Adds drag support to the surrounding trim parent.
+
+7) bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/internal/CompactWindowControls.java
+
+   - Creates an outer Composite with a horizontal, centered RowLayout.
+   - Uses separate flat ToolBars so glyph sizes can differ independently.
+   - Minimize glyph U+2014 is scaled to 0.8 (80%).
+   - Maximize U+25A1 and restore U+2750 share a 1.2-scaled toolbar.
+   - Close U+00D7 is scaled to 1.2.
+   - Minimize calls shell.setMinimized(true).
+   - Maximize calls CompactWindowHeader.toggleMaximized(shell), not native
+     shell.setMaximized(true).
+   - Maximize button text/tooltip switches to restore based on shared custom or
+     native maximize state.
+   - Close calls shell.close().
+   - Installs and removes the shell resize listener safely.
+   - Adds drag support to the perspective spacer after rendering.
+
+8) bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/internal/CompactWindowHeader.java
+
+   - Shared drag, maximize/restore, and font-scaling utility.
+   - Prevents duplicate drag listeners with a control data key.
+   - scaleFont(Control,double) creates/disposes derived SWT fonts.
+   - Stores custom MaximizeState on the Shell using a shell data key.
+   - Stores restoreBounds before custom maximize.
+   - Custom maximize uses shell.getMonitor().getClientArea() and
+     shell.setBounds(clientArea), so it does not cover the taskbar.
+   - Restore handles both native SWT maximize and custom maximize state.
+   - Double-click and restore-on-drag use the same shared toggle/restore path.
+   - DragState tracks cursor start, shell start, and maximize state.
+
+
+4. OTHER FILE CREATED DURING THE CONVERSATION
+---------------------------------------------
+
+C:\eclipse\replace_existing_eclipse.txt
+
+This file documents how to patch an existing matching Eclipse installation by
+backing up and replacing the two affected plug-in JARs, then launching with
+-clean -clearPersistedState.
+
+
+5. BUILD CONFIGURATION TRAP AND CORRECT COMMAND
+-----------------------------------------------
+
+Important: C:\eclipse\eclipse-platform-parent\pom.xml currently declares:
+
+  <tycho.baseline.replace>all</tycho.baseline.replace>
+
+With the existing bundle versions, Tycho compiles the local source but then
+replaces the packaged artifacts with old baseline JARs. The symptom was that
+target/classes contained Compact* classes but the packaged workbench JAR did
+not contain them.
+
+Always disable baseline replacement for these local builds.
+
+PowerShell-safe complete build command (quote all Maven options):
+
+  cd C:\eclipse
+  mvn clean verify "-DskipTests=true" "-Dtycho.baseline.replace=none" "-T1C"
+
+The options must be quoted in PowerShell. An unquoted/split attempt produced:
+
+  Unknown lifecycle phase ".baseline.replace=none"
+
+Optional persistent local setting:
+
+  Add this as its own line in C:\eclipse\.mvn\maven.config:
+
+    -Dtycho.baseline.replace=none
+
+At the last inspection, .mvn\maven.config had NOT been modified and contained
+only:
+
+  -DaggregatorBuild=true
+
+Do not claim the persistent setting exists unless it is added later.
+
+Expected product output:
+
+  C:\eclipse\eclipse.platform.releng.tychoeclipsebuilder\
+    eclipse.platform.repository\target\products\org.eclipse.sdk.ide\
+    win32\win32\x86_64\eclipse
+
+Launch command from that directory:
+
+  .\eclipse.exe -clean -clearPersistedState
+
+The product directory is not refreshed by a focused individual-bundle build;
+a complete aggregator build is needed to regenerate the assembled product.
+
+
+6. FAST FOCUSED BUILD/VERIFICATION
+----------------------------------
+
+Workbench bundle:
+
+  cd C:\eclipse\eclipse.platform.ui\bundles\org.eclipse.ui.workbench
+  mvn -q verify -Pbuild-individual-bundles -DskipTests=true -Dtycho.baseline.replace=none
+
+Renderer bundle:
+
+  cd C:\eclipse\eclipse.platform.ui\bundles\org.eclipse.e4.ui.workbench.renderers.swt
+  mvn -q verify -Pbuild-individual-bundles -DskipTests=true -Dtycho.baseline.replace=none
+
+In the Codex sandbox these commands may need elevated Maven cache/network
+access. Running them through cmd.exe worked reliably.
+
+
+7. VERIFICATION COMPLETED SO FAR
+--------------------------------
+
+Initial implementation:
+
+  - org.eclipse.ui.workbench individual-bundle verify passed.
+  - org.eclipse.e4.ui.workbench.renderers.swt individual-bundle verify passed.
+  - Focused MenuManagerRendererTest result: 3 tests, 0 failures, 0 errors,
+    1 pre-existing skipped test.
+
+Latest maximize/taskbar and icon-size refinement:
+
+  - org.eclipse.ui.workbench individual-bundle verify passed with
+    -Dtycho.baseline.replace=none.
+  - git diff --check reported no whitespace errors (only existing Windows
+    LF/CRLF warnings).
+  - Packaged workbench JAR contains:
+       CompactMainMenuControl.class
+       CompactWindowControls.class
+       CompactWindowHeader.class
+       CompactWindowHeader$MaximizeState.class
+       CompactWindowHeader$DragState.class
+  - javap confirmed packaged methods scaleFont(), isMaximized(),
+    toggleMaximized(), maximize(), restore(), and getMaximizeState().
+
+Not yet completed after the latest refinement:
+
+  - A full aggregator product rebuild with the corrected quoted command.
+  - Visual runtime validation of the new 120%/80% glyph sizing.
+  - Visual confirmation that custom maximize respects the taskbar on primary
+    and secondary monitors and at multiple DPI scaling levels.
+
+
+8. PATCHING AN EXISTING ECLIPSE INSTALLATION
+--------------------------------------------
+
+The initial feature spans these two bundles:
+
+  org.eclipse.ui.workbench
+  org.eclipse.e4.ui.workbench.renderers.swt
+
+The latest maximize and glyph refinements only changed org.eclipse.ui.workbench.
+
+For the current checkout/build, verified internal bundle versions were:
+
+  org.eclipse.ui.workbench,3.137.0.v20251114-0005
+  org.eclipse.e4.ui.workbench.renderers.swt,0.16.1000.v20251114-0005
+
+Focused modified JARs:
+
+  C:\eclipse\eclipse.platform.ui\bundles\org.eclipse.ui.workbench\target\
+    org.eclipse.ui.workbench-3.137.0-SNAPSHOT.jar
+
+  C:\eclipse\eclipse.platform.ui\bundles\
+    org.eclipse.e4.ui.workbench.renderers.swt\target\
+    org.eclipse.e4.ui.workbench.renderers.swt-0.16.1000-SNAPSHOT.jar
+
+Although the target filenames contain SNAPSHOT, their internal Bundle-Version
+values matched the v20251114-0005 destination bundles when last verified. The
+modified JARs did not contain stale SF/RSA/DSA signature files.
+
+Rules for manual replacement:
+
+  - Completely stop Eclipse first.
+  - Back up the exact existing JARs outside the plugins directory.
+  - Only replace bundles whose internal versions match the installed Eclipse.
+  - Overwrite the exact existing paths; no bundles.info edit is required when
+    the path and internal version match.
+  - Launch with -clean -clearPersistedState.
+  - Do not force these JARs into a different Eclipse release. Build from the
+    matching source release or create a proper p2 patch/update site.
+  - Manual replacements are for testing and may be overwritten by Eclipse
+    updates.
+
+See C:\eclipse\replace_existing_eclipse.txt for the full PowerShell procedure.
+
+
+9. CURRENT WORKTREE/OWNERSHIP NOTES
+-----------------------------------
+
+No commit, push, or PR has been created. The implementation remains in the
+working tree. The three Compact*.java files are new/untracked until explicitly
+added to Git.
+
+The root checkout previously also showed unrelated/pre-existing items:
+
+  - eclipse.jdt.debug submodule modified.
+  - C:\eclipse\eclipse_menu.png untracked/reference image.
+  - C:\eclipse\intellij_menu.png untracked/reference image.
+
+Preserve those items and do not treat them as part of the implementation unless
+the user explicitly requests it.
+
+Some sandbox Git invocations can report dubious ownership or inability to read
+C:\Users\haiyangl\.config\git\ignore. Do not modify global Git configuration
+just to suppress those messages unless the user authorizes it. Git commands
+previously worked from the submodule with the appropriate execution context.
+
+
+10. RECOMMENDED NEXT SESSION STEPS
+----------------------------------
+
+1. Read this handoff completely.
+2. Inspect the eight source files listed above without discarding changes.
+3. Run the full quoted build command with baseline replacement disabled.
+4. Launch the generated x86_64 SDK using -clean -clearPersistedState.
+5. Visually verify:
+     - Maximize stops at the taskbar.
+     - Restore returns to the exact prior bounds.
+     - Double-click maximize/restore works.
+     - Dragging from maximized restores and moves correctly.
+     - Behavior works on each monitor.
+     - Hamburger/maximize/restore/close appear about 20% larger.
+     - Minimize dash appears about 20% shorter and remains vertically centered.
+     - The outer Composite used for independent control fonts has no background
+       mismatch under light/dark themes.
+     - Menu contributions and keyboard shortcuts still work.
+6. If the minimize request means horizontal width only rather than overall font
+   scaling, replace the current 0.8 font scaling with a custom-drawn glyph or
+   image that scales only the X dimension.
+7. If visual results are accepted, consider adding automated SWT tests for
+   restore-bound state transitions where practical, then commit only the scoped
+   eclipse.platform.ui files.
+
+
+11. HOW TO RESUME THIS TASK IN A FUTURE SESSION
+-----------------------------------------------
+
+Yes, this task can be resumed later. There are two reliable methods.
+
+A. RESUME THE SAME CHAT IN THE CHATGPT/CODEX DESKTOP APP (PREFERRED)
+
+1. Keep the workspace and this handoff file available at C:\eclipse. Do not
+   delete or reset the uncommitted eclipse.platform.ui changes.
+2. Open the ChatGPT/Codex desktop app.
+3. Open/select the local project for C:\eclipse.
+4. Find this conversation under Chats or Recent chats and open it.
+5. Send this message:
+
+     Resume the IntelliJ-style Eclipse menu task. First read
+     C:\eclipse\intellij-style\task.txt completely, inspect the current
+     worktree without discarding any changes, and continue from sections 7 and
+     10. Do not rebuild or rewrite completed work unnecessarily.
+
+Reopening the same chat preserves its transcript. Codex still reads files from
+the current working tree, so verify the actual files before making new changes.
+
+B. START A NEW CHAT IF THE OLD CHAT CANNOT BE FOUND
+
+1. Open/select the local project C:\eclipse in the desktop app.
+2. Start a new chat in that project.
+3. Send this message:
+
+     Continue the IntelliJ-style Eclipse compact-menu implementation. Read
+     C:\eclipse\intellij-style\task.txt completely before taking action. Treat
+     it as the session handoff, inspect all listed files and the current Git
+     diff, preserve unrelated changes, then continue with the recommended next
+     steps in section 10.
+
+A new chat will not have the old transcript, but task.txt contains the durable
+goal, decisions, implementation inventory, build commands, known caveats,
+verification status, and next steps needed to reconstruct the task safely.
+
+C. RESUME FROM CODEX CLI
+
+From PowerShell, start in the same workspace:
+
+  cd C:\eclipse
+
+The exact session ID for the conversation that created this handoff is:
+
+  019fe19c-74a7-7ca1-9d0f-1306b1b66bfd
+
+Resume this specific conversation with:
+
+  codex resume 019fe19c-74a7-7ca1-9d0f-1306b1b66bfd
+
+The local session metadata recorded C:\eclipse as its working directory.
+
+To open the saved-session picker for this working directory:
+
+  codex resume
+
+To resume the most recent chat associated with C:\eclipse without the picker:
+
+  codex resume --last
+
+If the session is not associated with the current directory, search all saved
+sessions:
+
+  codex resume --all
+
+Inside an already-running Codex CLI session, type:
+
+  /resume
+
+Then select the saved chat. A specific saved session can also be resumed by ID
+or session name:
+
+  codex resume SESSION_ID
+
+After resuming through the CLI, send the same instruction to read this task.txt
+before continuing. The official CLI behavior scopes --last to the current
+working directory unless --all is supplied.
+
+D. OFFICIAL OPENAI DOCUMENTATION USED FOR THESE STEPS
+
+Projects and chats:
+  https://learn.chatgpt.com/docs/projects
+
+Codex developer commands and codex resume:
+  https://learn.chatgpt.com/docs/developer-commands?surface=cli
