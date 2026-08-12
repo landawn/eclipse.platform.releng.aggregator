@@ -1,0 +1,130 @@
+How to quickly build the Eclipse SDK
+====================================
+
+This is the Eclipse Platform Releng Aggregator (platform-aggregator 4.38).
+The full SDK is built with Maven/Tycho.
+
+Requirements: Java 17+ and Maven 3.5.4+
+
+
+Fastest full local build
+------------------------
+
+From C:\eclipse:
+
+  mvn clean verify -DskipTests=true
+
+Skip tests — they can take many hours. Product output ends up here:
+
+  eclipse.platform.releng.tychoeclipsebuilder/eclipse.platform.repository/target/products
+
+
+Even faster options
+-------------------
+
+1) Build only what you changed (recommended for day-to-day work)
+
+  # Single submodule (example: platform.ui)
+  mvn clean verify -DskipTests=true -f eclipse.platform.ui
+
+  # Single plug-in
+  mvn clean verify -DskipTests=true -f eclipse.platform.ui/bundles/org.eclipse.ui.workbench
+
+2) Parallel Maven threads
+
+  mvn clean verify -DskipTests=true -T 1C
+
+  -T 1C uses one thread per CPU core (often a big win on multi-core machines).
+
+3) Skip clean on incremental rebuilds
+
+  mvn verify -DskipTests=true
+
+  Use clean only when things look dirty or you hit strange compile errors.
+
+4) Clean previous build dirt (when things are broken)
+
+  # From the README (Bug 420078) — WARNING: discards uncommitted work in submodules
+  git submodule foreach git clean -f -d -x
+  git submodule foreach git reset --hard HEAD
+  git clean -f -d -x
+  git reset --hard HEAD
+
+  Then rebuild.
+
+
+Fresh clone / update before build
+---------------------------------
+
+  git pull --recurse-submodules
+  git submodule update --init --recursive
+  mvn clean verify -DskipTests=true
+
+
+Tips for speed
+--------------
+
+  Full SDK, no tests     : mvn clean verify -DskipTests=true
+  Faster multi-core      : add -T 1C
+  One component only     : -f eclipse.jdt.core (or other module)
+  Daily iteration        : Prefer building the changed submodule, not the whole aggregator
+  Avoid full tests       : Always -DskipTests=true unless you need them
+
+
+Practical default
+-----------------
+
+  cd C:\eclipse
+  mvn clean verify -DskipTests=true -T 1C
+
+
+Optional: BREE toolchains
+-------------------------
+
+For more reliable/official-style builds, use toolchains.xml and -Pbree-libs
+as described in the Platform Build wiki:
+  https://wiki.eclipse.org/Platform-releng/Platform_Build
+
+
+Windows build location
+======================
+
+After a full aggregator build, Windows products are here:
+
+  C:\eclipse\eclipse.platform.releng.tychoeclipsebuilder\eclipse.platform.repository\target\products\
+
+
+Zipped Windows builds (ready to ship/use)
+-----------------------------------------
+
+  Eclipse SDK (x86_64)     : org.eclipse.sdk.ide-win32.win32.x86_64.zip
+  Eclipse SDK (ARM64)      : org.eclipse.sdk.ide-win32.win32.aarch64.zip
+  Platform IDE (x86_64)    : org.eclipse.platform.ide-win32.win32.x86_64.zip
+  Platform IDE (ARM64)     : org.eclipse.platform.ide-win32.win32.aarch64.zip
+
+On a typical PC you usually want:
+
+  ...\products\org.eclipse.sdk.ide-win32.win32.x86_64.zip
+
+
+Unpacked Windows SDK (run without unzipping)
+--------------------------------------------
+
+  ...\products\org.eclipse.sdk.ide\win32\win32\x86_64\eclipse\eclipse.exe
+
+Full path:
+
+  C:\eclipse\eclipse.platform.releng.tychoeclipsebuilder\eclipse.platform.repository\target\products\org.eclipse.sdk.ide\win32\win32\x86_64\eclipse\eclipse.exe
+
+Same pattern for Platform IDE:
+
+  ...\products\org.eclipse.platform.ide\win32\win32\x86_64\eclipse\eclipse.exe
+
+
+Notes
+-----
+
+- SDK = full IDE with JDT/PDE/source; Platform = thinner base IDE.
+- Windows native launchers also live under target\extraArtifacts\ as:
+    org.eclipse.sdk.ide.executable.win32.win32.x86_64.zip
+    org.eclipse.sdk.ide.executable.win32.win32.aarch64.zip

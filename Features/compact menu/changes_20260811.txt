@@ -1,0 +1,55 @@
+Compact menu and compact window-header change history — 2026-08-11
+
+Scope: local Eclipse Platform UI/SWT source changes and runtime deployments made for the compact Windows header in C:\eclipse and C:\Users\haiyangl\eclipse.
+
+| What it is | What it is for | Applied or rolled back |
+|---|---|---|
+| Detect the Windows IDE top-level window by platform `win32` and model ID `IDEWindow`. | Limits the compact-header behavior to the intended Eclipse IDE window and avoids changing detached or non-Windows windows. | Applied |
+| Create the compact top-level shell with `SWT.RESIZE` instead of `SWT.SHELL_TRIM`. | Removes the normal Windows title bar so Eclipse can place its menu, toolbars, and window buttons in one compact header row while retaining native resize capability. | Applied |
+| Skip the native `shell.setMenuBar(...)` block when the compact header is active. | Prevents a popup menu from being assigned as a native menu bar and fixes `IllegalArgumentException: Menu is not a BAR`. | Applied |
+| Add a compact main-menu tool control at the start of the top trim. | Provides a home for the ☰ menu in the compact header. | Applied |
+| Render the workbench main menu as a popup owned by the compact menu control; retain normal native-menu behavior outside compact mode. | Makes the full Eclipse menu available from ☰ without a separate native menu row. | Applied |
+| Recompute `menuBar` classification in `MenuManagerRenderer` when a menu is created. | Keeps menu contribution processing correct when the main menu is rendered as a popup for the compact header. | Applied |
+| Keep the top trim visible whenever compact-header mode is active, even if the normal toolbar preference is hidden. | Ensures the compact menu and window controls remain accessible. | Applied |
+| Add the ☰ button using Unicode U+2630 at 1.2× the normal toolbar font. | Supplies the compact main-menu affordance at a readable size. | Applied |
+| Show the shell application image before ☰ when the shell has an image. | Preserves an application identity/system-menu affordance when one is available. | Applied |
+| Open the popup directly below ☰ on click; allow the application image to open the same menu. | Gives mouse access to the full Eclipse menu. | Applied |
+| Add `Alt+\` access to the compact main menu and preserve `Alt+F4` close handling. | Provides keyboard access after removal of the native menu bar. | Applied |
+| Add localized tooltips/messages for Main Menu, Minimize, Maximize, Restore, and Close. | Makes the custom controls understandable and accessible. | Applied |
+| Add custom minimize, maximize/restore, and close controls at the right end of the top trim. | Replaces the native caption buttons removed with the native title bar. | Applied |
+| Use final window-control values: Minimize 1.0×, Maximize 1.8×, Restore 1.2×, Close 1.8×, with 6 px between controls. | Matches the requested visual size and spacing of the custom caption controls. | Applied |
+| Initial experiment that enlarged Minimize, Maximize, and Close by 20% and increased their separation by 20%. | First visual-size tuning pass for the custom caption controls. | Rolled back (superseded by the final exact values) |
+| Second experiment that enlarged Maximize and Close by another 20% and reduced Restore by 20%. | Follow-up visual tuning before exact scales were selected. | Rolled back (superseded by the final exact values) |
+| Track custom maximize state and saved restore bounds. | Allows a titleless window to maximize and return to its previous position and size. | Applied |
+| Add drag support to the compact top trim and stretch spacer, including double-click maximize and restore-on-drag. | Replaces native title-bar moving, double-clicking, and drag-from-maximized behavior. | Applied |
+| Maximize using `shell.computeTrim(clientArea...)` before setting shell bounds. | Makes the shell client area fill the monitor work area and removes the maximize-time gap between the Eclipse window border and the screen/work-area border. This was temporarily rolled back with the border experiments, then explicitly reapplied. | Applied (reapplied) |
+| Clamp a compact window's restored position fully inside its closest monitor work area. | Prevents a saved window from reopening partly off-screen with its custom drag region inaccessible. | Applied |
+| Cap a compact window's restored width and height to the monitor work-area dimensions before moving it inside. | Prevents an oversized persisted window from reopening with only part of the Eclipse window visible. | Applied |
+| Fixed ☰ control experiment: force a 40×50 px menu area and add a 6 px trailing gap. | Attempted to enlarge the menu area and separate it from the next toolbar icon. | Rolled back |
+| Add only a 6 px trailing margin after the naturally sized ☰ toolbar, leaving its 1.2× font and computed size unchanged. | Separates ☰ from its neighboring toolbar without forcing the earlier 40×50 size. | Applied |
+| Set `DWMWA_BORDER_COLOR` to `DWMWA_COLOR_NONE` as part of the original full-client-frame experiment. | Attempted to remove the narrow DWM-colored border above the toolbar in non-maximized dark mode. | Rolled back with the original full-client-frame package |
+| Override `Shell.computeTrimInPixels(...)` for the compact shell and return the requested rectangle unchanged. | Supported an experimental full-client-area window frame with no native inset. | Rolled back |
+| Handle `WM_NCCALCSIZE` by returning zero for the compact shell. | Extended the client area over the native non-client frame to remove the remaining top border. | Rolled back |
+| Set `DWMWA_WINDOW_CORNER_PREFERENCE` to rounded after the full-client frame produced sharp corners. | Restored Windows 11 rounded corners during the border-removal experiment. | Rolled back |
+| Add manual `WM_NCHITTEST` resize zones for left/right/top/bottom edges and all four corners. | Restored resizing that was lost when the native non-client frame was removed. | Rolled back |
+| Refine manual resize zones to 4 px side edges, 8 px top/bottom edges, and 24 px corner arms. | Made top/bottom and corner resizing easier while retaining narrower side hit regions. | Rolled back |
+| Return `HTTRANSPARENT` from child controls when the pointer is in a manual shell resize zone. | Let top/bottom/corner drag gestures reach the shell instead of being consumed by toolbar child controls. | Rolled back |
+| Restore the exact pre-DWM-border-fix SWT runtime JAR and remove all SWT border/hit-test source content changes. | Returns native Windows frame, border, rounded-corner, and resize behavior while keeping the Platform UI compact header. | Applied (the experimental SWT changes are rolled back) |
+| Reduce only the compact shell's native top client inset from 8 px to 4 px, using 2 px size-frame and 2 px padded-border targets. | First reduced-frame tuning pass while retaining native DWM borders, rounded corners, and side/bottom resizing. | Rolled back (superseded by the 1 px + 1 px setting) |
+| Reduce only the compact shell's native top client inset to 2 px, using explicit 1 px size-frame and 1 px padded-border targets in `WM_NCCALCSIZE`, with matching `computeTrimInPixels(...)` compensation. | Minimizes the dark space above the toolbar while retaining native DWM borders, rounded corners, and unchanged side/bottom frame metrics. | Applied |
+| Suppress only the compact shell's DWM border stroke with `DWMWA_BORDER_COLOR = DWMWA_COLOR_NONE`, reapplied during show and activation transitions. | Attempted to prevent the remaining 1 px DWM stroke from changing to gray/white after repeated hide/show operations. | Rolled back |
+| Paint the remaining 2 px compact top non-client surface with `Shell.getBackgroundPixel()` after Windows handles `WM_NCPAINT` and `WM_NCACTIVATE`. | First explicit repaint attempt; the native shell background can differ from the DevStyle-painted top trim. | Rolled back (superseded by exact client-pixel copying) |
+| Copy the first painted client/top-trim rows into the remaining 2 px top non-client surface after `WM_PAINT`, `WM_NCPAINT`, and `WM_NCACTIVATE`. | Attempted to cover the compositor-owned surface with the exact active DevStyle toolbar color. | Rolled back (the compositor continued to show the surface) |
+| Reduce the compact shell's top non-client inset from 2 px to zero while retaining native side/bottom frames; add an invisible 8 px top resize zone with 24 px corner arms and child-control hit-test passthrough. | Attempted to eliminate the compositor-owned line entirely while preserving top and corner resizing without changing the visible header height. | Rolled back |
+| Rebuild and deploy `org.eclipse.e4.ui.workbench.renderers.swt` after compact-shell/menu/bounds updates. | Activates compact shell selection, menu suppression, and startup-bounds protection in the runtime. | Applied |
+| Rebuild and deploy `org.eclipse.ui.workbench` after the latest `computeTrim` and 6 px menu-spacing updates. | Activates the current compact menu, window controls, maximize-gap correction, and menu spacing in the runtime. | Applied |
+| Create timestamped `.bak` copies before runtime JAR replacements. | Preserves recoverable snapshots for each deployment and rollback. | Applied |
+| Update copyright years to 2026 in modified Platform UI source headers. | Keeps modified-file headers current with the local implementation year. | Applied |
+
+Current source/runtime notes:
+
+- Active feature source is under `eclipse.platform.ui` in `WBWRenderer.java`, `MenuManagerRenderer.java`, `WorkbenchWindow.java`, `WorkbenchMessages.java`, `messages.properties`, `CompactMainMenuControl.java`, `CompactWindowControls.java`, and `CompactWindowHeader.java`.
+- `CompactMainMenuControl.java`, `CompactWindowControls.java`, and `CompactWindowHeader.java` are new local files and are currently untracked by Git.
+- SWT `Shell.java` contains only the active DPI-aware 2 px compact top-frame calculation (1 px size frame + 1 px padded border) in addition to baseline behavior. No grey/white-border suppression, custom non-client painting, zero-inset, or custom top/corner hit-test workaround remains. `Control.java` contains no feature-content change from those experiments.
+- Current deployed workbench JAR contains both the reapplied maximize `computeTrim()` fix and the isolated 6 px trailing space after ☰.
+- Current deployed Windows SWT JAR has the DPI-aware 1 px size-frame + 1 px padded-border target (2 px total); no grey/white-border suppression, custom paint, zero-inset, or custom hit-test workaround remains, and native side/bottom frame metrics are unchanged.
